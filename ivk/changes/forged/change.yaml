@@ -1,0 +1,15 @@
+id: "forged"
+risk: "standard"
+flow: 2
+loop:
+  max_rounds: 20
+red: required
+implementer: "agent:claude"
+created: "2026-12-16"
+approvals:
+  - seq: 1
+    step: intent
+    by: Jasper Arildslund
+    at: 2026-12-16T17:39:26.053Z
+    digest: 2b772f103a2bc283693114d193def390873c3192a86357bc33fd349cc439c9f7
+    base: 57d4b3b06f14e0a7285f2b5a536a7248dc1ff9ece0d7d4ed55053ddb68c00b2f
