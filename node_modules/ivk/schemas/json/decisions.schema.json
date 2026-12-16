@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jasperdk/intent-verification-kit/schemas/json/decisions.schema.json",
+  "title": "ivk decisions --json",
+  "description": "The decisions of the project, of a context (--context) or of a change (--change), as ivk decisions lists them (decision-records).",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "current"
+      ],
+      "properties": {
+        "context": {
+          "type": "string"
+        },
+        "current": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "all": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "change",
+        "adds",
+        "supersedes",
+        "removes",
+        "current"
+      ],
+      "properties": {
+        "change": {
+          "type": "string"
+        },
+        "adds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "scope",
+              "checks"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "checks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rule": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "supersedes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/superseded"
+          }
+        },
+        "removes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "current": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        }
+      }
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ],
+  "$defs": {
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "scope",
+        "change",
+        "date",
+        "checks",
+        "path",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^D[0-9]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "change": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "checks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "path": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "current",
+            "superseded",
+            "removed"
+          ]
+        },
+        "superseded_by": {
+          "type": "string"
+        },
+        "removed_by": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "string"
+        }
+      }
+    },
+    "superseded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "scope",
+        "change",
+        "date",
+        "checks",
+        "path",
+        "state",
+        "by"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "change": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "checks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "path": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "current",
+            "superseded",
+            "removed"
+          ]
+        },
+        "superseded_by": {
+          "type": "string"
+        },
+        "removed_by": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "string"
+        },
+        "by": {
+          "type": "string"
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A refusal or a usage error that prints nothing else on stdout (src/cli.ts).",
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "exitCode",
+            "message",
+            "hint"
+          ],
+          "properties": {
+            "exitCode": {
+              "enum": [
+                1,
+                2
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

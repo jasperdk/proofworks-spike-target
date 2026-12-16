@@ -1,0 +1,53 @@
+name: Guard
+
+# Written by "ivk hooks install": the Intent Verification Kit guard fails a pull request that
+# breaks a process rule. It runs from the base branch (pull_request_target): this
+# workflow, the guard and the CLI build that judge a pull request are the base branch's,
+# and the pull request is checked out beside them only to be read, never run. The label
+# owner-step, which only the owner adds, turns the findings an owner step causes into
+# notices; every other finding still fails. Make this check required on the base branch.
+# Update it with "ivk hooks install", not by hand.
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the judge (the base branch)
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      # The judge's packages are installed before any file of the pull request is here.
+      - run: npm ci
+      # A pull request from a fork is fetched on purpose, to be read and never run: the
+      # job may only read this repository, keeps no credentials and names no secret, and
+      # the only program started in the fetched folder is git.
+      - name: Check out the pull request (read, never run)
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: .ivk-pr
+          fetch-depth: 0 # the guard compares with the base branch
+          persist-credentials: false
+          allow-unsafe-pr-checkout: true
+      - name: Move the pull request out of the judge's folder
+        run: mv .ivk-pr "$RUNNER_TEMP/ivk-pr"
+      - name: Intent Verification Kit guard
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          GUARD_ALLOW_OWNER_STEP: ${{ contains(github.event.pull_request.labels.*.name, 'owner-step') && '1' || '0' }}
+        run: npx --no-install ivk guard "origin/$BASE_REF" --head "$RUNNER_TEMP/ivk-pr"
